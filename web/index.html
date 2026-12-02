@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarePoint · Hospital Management</title><link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">+</span><span>CarePoint<small>HOSPITAL SYSTEM</small></span></a>
+    <p class="nav-label">WORKSPACE</p><nav id="tabs">
+      <button class="nav-item active" data-tab="patients"><span>♧</span> Patients <b id="patientCount">0</b></button>
+      <button class="nav-item" data-tab="doctors"><span>✚</span> Doctors <b id="doctorCount">0</b></button>
+      <button class="nav-item" data-tab="appointments"><span>▦</span> Appointments</button>
+      <button class="nav-item" data-tab="billing"><span>▤</span> Billing</button>
+    </nav><div class="side-foot"><span class="online-dot"></span> System online <small>LOCAL HOSPITAL NETWORK</small></div>
+  </aside>
+  <main class="main"><header class="topbar"><div><span class="eyebrow">HOSPITAL OVERVIEW</span><h1 id="pageTitle">Patients</h1></div><div class="date-chip" id="today"></div></header>
+    <section class="welcome"><div><span class="eyebrow light">CAREPOINT DASHBOARD</span><h2>Good care starts with<br>good coordination.</h2><p>Manage your hospital operations in one place.</p></div><div class="welcome-icon">✚</div></section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <section class="content-head"><div><h2 id="sectionTitle">Patient directory</h2><p id="sectionDescription">View and manage registered patients.</p></div><div class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search records…" aria-label="Search records"></label><button id="addButton" class="primary">＋ <span id="addLabel">Register patient</span></button></div></section>
+    <section id="formPanel" class="form-panel" hidden><div class="form-heading"><div><h3 id="formTitle">New record</h3><p>Enter the details below to add a record.</p></div><button id="closeForm" class="icon-button" aria-label="Close form">×</button></div><form id="recordForm" class="form-grid"></form></section>
+    <section class="table-wrap"><div id="tableArea"></div></section>
+    <footer>CarePoint Hospital Management System <span>·</span> Data stored locally on this server</footer>
+  </main>
+</body>
+</html>
