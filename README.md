@@ -78,7 +78,3 @@ Pages: `/` (Reception), `/doctor` or `/doctor.html` (Doctor Queue).
 - Zero-dependency by design — good fit as an academic/minor project demo since nothing needs to be downloaded beyond the JDK.
 - New patients start `PENDING`; `admitted` is tracked separately from care status.
 - All user input is rendered as text (not HTML) on the frontend, and static file paths are checked against directory traversal.
-
-## License
-
-Not specified — add a license file if you plan to share or submit this publicly.
