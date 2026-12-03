@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CarePoint · Hospital Management</title><link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <title>CarePoint · Hospital Management</title><link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">+</span><span>CarePoint<small>HOSPITAL SYSTEM</small></span></a>
+  <aside class="sidebar"><a class="brand" href="index.html"><span class="brand-mark">+</span><span>CarePoint<small>HOSPITAL SYSTEM</small></span></a>
     <p class="nav-label">WORKSPACE</p><nav id="tabs">
       <button class="nav-item active" data-tab="patients"><span>♧</span> Patients <b id="patientCount">0</b></button>
       <button class="nav-item" data-tab="doctors"><span>✚</span> Doctors <b id="doctorCount">0</b></button>
       <button class="nav-item" data-tab="appointments"><span>▦</span> Appointments</button>
       <button class="nav-item" data-tab="billing"><span>▤</span> Billing</button>
+      <a class="nav-item" href="doctor.html"><span>◷</span> Doctor queue</a>
     </nav><div class="side-foot"><span class="online-dot"></span> System online <small>LOCAL HOSPITAL NETWORK</small></div>
   </aside>
   <main class="main"><header class="topbar"><div><span class="eyebrow">HOSPITAL OVERVIEW</span><h1 id="pageTitle">Patients</h1></div><div class="date-chip" id="today"></div></header>

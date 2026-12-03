@@ -18,8 +18,11 @@ public final class JsonHelper {
     private static String q(String s) { return "\"" + escape(s) + "\""; }
     public static String patientsToJson(List<Patient> list) {
         StringJoiner j = new StringJoiner(",", "[", "]");
-        for (Patient p : list) j.add("{\"id\":"+q(p.getId())+",\"name\":"+q(p.getName())+",\"age\":"+p.getAge()+",\"contact\":"+q(p.getContact())+",\"ailment\":"+q(p.getAilment())+",\"assignedDoctorId\":"+q(p.getAssignedDoctorId())+",\"admitted\":"+p.isAdmitted()+"}");
+        for (Patient p : list) j.add(patientToJson(p));
         return j.toString();
+    }
+    public static String patientToJson(Patient p) {
+        return "{\"id\":"+q(p.getId())+",\"name\":"+q(p.getName())+",\"age\":"+p.getAge()+",\"gender\":"+q(p.getGender())+",\"contact\":"+q(p.getContact())+",\"ailment\":"+q(p.getAilment())+",\"assignedDoctorId\":"+q(p.getAssignedDoctorId())+",\"admitted\":"+p.isAdmitted()+",\"status\":"+q(p.getStatus())+"}";
     }
     public static String doctorsToJson(List<Doctor> list) {
         StringJoiner j = new StringJoiner(",", "[", "]");

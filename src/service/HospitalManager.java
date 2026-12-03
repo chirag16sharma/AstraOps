@@ -10,7 +10,17 @@ public class HospitalManager {
     private final List<Appointment> appointments = new ArrayList<>();
     private final File dataDir = new File("data");
 
-    public HospitalManager() { dataDir.mkdirs(); load("patients.dat", patients); load("doctors.dat", doctors); load("appointments.dat", appointments); }
+    public HospitalManager() {
+        dataDir.mkdirs(); load("patients.dat", patients); load("doctors.dat", doctors); load("appointments.dat", appointments);
+        boolean patientMigration = false;
+        for (Patient patient : patients.values()) if (patient.normalizeStatus()) patientMigration = true;
+        if (patientMigration) save("patients.dat", patients);
+        boolean appointmentMigration = false;
+        for (Appointment appointment : appointments) {
+            if (appointment.normalizeStatus()) appointmentMigration = true;
+        }
+        if (appointmentMigration) save("appointments.dat", appointments);
+    }
     @SuppressWarnings("unchecked") private <T> void load(String file, Object target) {
         File path = new File(dataDir, file); if (!path.exists()) return;
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(path))) {
@@ -24,6 +34,11 @@ public class HospitalManager {
         catch (IOException e) { throw new IllegalStateException("Could not save " + file + ": " + e.getMessage()); }
     }
     public synchronized List<Patient> getAllPatients() { return new ArrayList<>(patients.values()); }
+    public synchronized List<Patient> getPendingPatients() {
+        List<Patient> pending = new ArrayList<>();
+        for (Patient patient : patients.values()) if ("PENDING".equalsIgnoreCase(patient.getStatus())) pending.add(patient);
+        return pending;
+    }
     public synchronized List<Doctor> getAllDoctors() { return new ArrayList<>(doctors.values()); }
     public synchronized List<Appointment> getAllAppointments() { return new ArrayList<>(appointments); }
     public synchronized List<Bill> getAllBills() { return BillingService.getAllBills(); }
@@ -33,6 +48,17 @@ public class HospitalManager {
         validatePerson(p.getId(), p.getName(), p.getAge(), p.getContact());
         if (patients.containsKey(p.getId())) throw new IllegalArgumentException("Patient ID already exists");
         patients.put(p.getId(), p); save("patients.dat", patients);
+    }
+    public synchronized Patient completePatient(String id) {
+        Patient patient = patients.get(id);
+        if (patient == null) return null;
+        patient.setStatus("COMPLETED");
+        for (Appointment appointment : appointments) {
+            if (appointment.getPatientId().equals(id)) appointment.setStatus("COMPLETED");
+        }
+        save("patients.dat", patients);
+        save("appointments.dat", appointments);
+        return patient;
     }
     public synchronized void addDoctor(Doctor d) {
         validatePerson(d.getId(), d.getName(), d.getAge(), d.getContact());
@@ -64,7 +90,7 @@ public class HospitalManager {
         appointments.add(a); p.setAssignedDoctorId(doctorId); save("appointments.dat", appointments); save("patients.dat", patients); return a;
     }
     public synchronized void completeAppointment(String id) {
-        for (Appointment a : appointments) if (a.getAppointmentId().equals(id)) { a.setStatus("Completed"); save("appointments.dat", appointments); return; }
+        for (Appointment a : appointments) if (a.getAppointmentId().equals(id)) { a.setStatus("COMPLETED"); save("appointments.dat", appointments); return; }
         throw new IllegalArgumentException("Appointment not found");
     }
     public static boolean blank(String value) { return value == null || value.trim().isEmpty(); }

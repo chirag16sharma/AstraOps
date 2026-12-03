@@ -29,9 +29,19 @@ public class WebServerApp {
     private Map<String,String> form(HttpExchange ex) throws IOException { return HttpHelper.parseForm(HttpHelper.readBody(ex)); }
     private void method(HttpExchange ex, String expected) { if (!expected.equals(ex.getRequestMethod())) throw new IllegalArgumentException("Method not allowed"); }
     private void patients(HttpExchange ex) { guarded(ex, x -> {
-        if ("GET".equals(x.getRequestMethod())) HttpHelper.json(x, 200, JsonHelper.patientsToJson(manager.getAllPatients()));
+        String path = x.getRequestURI().getPath();
+        if ("GET".equals(x.getRequestMethod())) {
+            boolean pending = path.equals("/api/patients/pending") || "PENDING".equalsIgnoreCase(HttpHelper.query(x.getRequestURI().getRawQuery()).get("status"));
+            HttpHelper.json(x, 200, JsonHelper.patientsToJson(pending ? manager.getPendingPatients() : manager.getAllPatients()));
+        }
+        else if ("POST".equals(x.getRequestMethod()) && path.equals("/api/patients/complete")) {
+            Patient patient = manager.completePatient(required(form(x), "id"));
+            if (patient == null) HttpHelper.json(x, 404, JsonHelper.error("Patient not found"));
+            else HttpHelper.json(x, 200, JsonHelper.patientToJson(patient));
+        }
         else { method(x,"POST"); Map<String,String> f=form(x); String action=f.getOrDefault("action","create");
-            if ("create".equals(action)) manager.addPatient(new Patient(required(f,"id"), required(f,"name"), integer(f,"age"), required(f,"contact"), f.getOrDefault("ailment","")));
+            if ("create".equals(action)) manager.addPatient(new Patient(required(f,"id"), required(f,"name"), integer(f,"age"), required(f,"contact"), f.getOrDefault("ailment",""), f.getOrDefault("gender","")));
+            else if ("complete".equals(action)) { Patient patient = manager.completePatient(required(f,"id")); if (patient == null) { HttpHelper.json(x,404,JsonHelper.error("Patient not found")); return; } HttpHelper.json(x,200,JsonHelper.patientToJson(patient)); return; }
             else if ("discharge".equals(action)) manager.dischargePatient(required(f,"id")); else throw new IllegalArgumentException("Unknown patient action");
             HttpHelper.json(x,200,JsonHelper.status("ok"));
         }
@@ -64,7 +74,8 @@ public class WebServerApp {
     private static double decimal(Map<String,String> f,String key) { try { return Double.parseDouble(required(f,key)); } catch(NumberFormatException e) { throw new IllegalArgumentException(key+" must be a number"); } }
     private void staticFiles(HttpExchange ex) { guarded(ex, x -> {
         if (!"GET".equals(x.getRequestMethod()) && !"HEAD".equals(x.getRequestMethod())) { HttpHelper.send(x,405,"Method not allowed","text/plain; charset=UTF-8"); return; }
-        String raw=x.getRequestURI().getPath(); String clean=raw.equals("/")?"index.html":raw.substring(1);
+        String raw=x.getRequestURI().getPath();
+        String clean=raw.equals("/")?"index.html":raw.equals("/doctor")?"doctor.html":raw.substring(1);
         Path root=Paths.get("web").toAbsolutePath().normalize(); Path file=root.resolve(clean).normalize();
         if (!file.startsWith(root)) { HttpHelper.send(x,403,"Forbidden","text/plain; charset=UTF-8"); return; }
         if (!Files.isRegularFile(file)) { HttpHelper.send(x,404,"Not found","text/plain; charset=UTF-8"); return; }

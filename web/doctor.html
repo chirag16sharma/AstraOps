@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor Queue · CarePoint</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="doctor.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="brand-mark">+</span><span>CarePoint<small>HOSPITAL SYSTEM</small></span></a>
+    <p class="nav-label">WORKSPACE</p>
+    <nav>
+      <a class="nav-item" href="index.html"><span>⌂</span> Reception / Dashboard</a>
+      <a class="nav-item active" href="doctor.html"><span>◷</span> Doctor queue</a>
+    </nav>
+    <div class="side-foot"><span class="online-dot"></span> System online <small>LOCAL HOSPITAL NETWORK</small></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">CAREPOINT WORKSPACE</span><h1>Doctor queue</h1></div><div class="date-chip" id="today"></div></header>
+    <section class="welcome"><div><span class="eyebrow light">DOCTOR WORKSPACE</span><h2>Focused care,<br>one patient at a time.</h2><p>Review pending patients and update their status.</p></div><div class="welcome-icon">✚</div></section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <section class="queue-summary"><div><span class="eyebrow">CURRENT WORKLOAD</span><h2>Pending patients</h2><p>Patients waiting for care to be completed.</p></div><div class="queue-count"><strong id="pendingCount">0</strong><span>pending</span></div></section>
+    <section class="table-wrap"><div id="queueArea" aria-live="polite"></div></section>
+    <footer>CarePoint Hospital Management System <span>·</span> Patient status is saved locally</footer>
+  </main>
+</body>
+</html>
