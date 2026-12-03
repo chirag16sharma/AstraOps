@@ -23,25 +23,25 @@ public class WebServerApp {
     private void guarded(HttpExchange ex, Work work) {
         try { work.run(ex); }
         catch (IllegalArgumentException e) { try { HttpHelper.json(ex, 400, JsonHelper.error(e.getMessage())); } catch (IOException ignored) { } }
+        catch (SecurityException e) { try { HttpHelper.json(ex, 403, JsonHelper.error(e.getMessage())); } catch (IOException ignored) { } }
         catch (Exception e) { e.printStackTrace(); try { HttpHelper.json(ex, 500, JsonHelper.error("Internal server error")); } catch (IOException ignored) { } }
         finally { ex.close(); }
     }
-    private Map<String,String> form(HttpExchange ex) throws IOException { return HttpHelper.parseForm(HttpHelper.readBody(ex)); }
+    private Map<String,String> form(HttpExchange ex) throws IOException { return HttpHelper.parseRequest(ex); }
     private void method(HttpExchange ex, String expected) { if (!expected.equals(ex.getRequestMethod())) throw new IllegalArgumentException("Method not allowed"); }
     private void patients(HttpExchange ex) { guarded(ex, x -> {
         String path = x.getRequestURI().getPath();
-        if ("GET".equals(x.getRequestMethod())) {
-            boolean pending = path.equals("/api/patients/pending") || "PENDING".equalsIgnoreCase(HttpHelper.query(x.getRequestURI().getRawQuery()).get("status"));
-            HttpHelper.json(x, 200, JsonHelper.patientsToJson(pending ? manager.getPendingPatients() : manager.getAllPatients()));
-        }
-        else if ("POST".equals(x.getRequestMethod()) && path.equals("/api/patients/complete")) {
-            Patient patient = manager.completePatient(required(form(x), "id"));
-            if (patient == null) HttpHelper.json(x, 404, JsonHelper.error("Patient not found"));
-            else HttpHelper.json(x, 200, JsonHelper.patientToJson(patient));
+        if ("GET".equals(x.getRequestMethod())) HttpHelper.json(x, 200, JsonHelper.patientsToJson(manager.getAllPatients()));
+        else if ("POST".equals(x.getRequestMethod()) && path.matches("/api/patients/(allot|respond|complete)")) {
+            Map<String,String> f=form(x); String id=required(f,"patientId"); Patient patient;
+            if (path.endsWith("/allot")) patient=manager.allotPatient(id,required(f,"doctorId"));
+            else if (path.endsWith("/respond")) patient=manager.respondPatient(id,required(f,"doctorId"),required(f,"action").toUpperCase(Locale.ROOT));
+            else { patient=manager.completeAssignedPatient(id,required(f,"doctorId")); if(patient==null){HttpHelper.json(x,404,JsonHelper.error("Patient not found"));return;} }
+            HttpHelper.json(x,200,JsonHelper.patientToJson(patient));
         }
         else { method(x,"POST"); Map<String,String> f=form(x); String action=f.getOrDefault("action","create");
             if ("create".equals(action)) manager.addPatient(new Patient(required(f,"id"), required(f,"name"), integer(f,"age"), required(f,"contact"), f.getOrDefault("ailment",""), f.getOrDefault("gender","")));
-            else if ("complete".equals(action)) { Patient patient = manager.completePatient(required(f,"id")); if (patient == null) { HttpHelper.json(x,404,JsonHelper.error("Patient not found")); return; } HttpHelper.json(x,200,JsonHelper.patientToJson(patient)); return; }
+            else if ("complete".equals(action)) throw new IllegalArgumentException("Completion requires the assigned doctor and accepted status");
             else if ("discharge".equals(action)) manager.dischargePatient(required(f,"id")); else throw new IllegalArgumentException("Unknown patient action");
             HttpHelper.json(x,200,JsonHelper.status("ok"));
         }
@@ -85,3 +85,5 @@ public class WebServerApp {
         if("HEAD".equals(x.getRequestMethod())) x.sendResponseHeaders(200,-1); else { x.sendResponseHeaders(200,bytes.length); x.getResponseBody().write(bytes); }
     }); }
 }
+
+

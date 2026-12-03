@@ -12,14 +12,26 @@ public class HospitalManager {
 
     public HospitalManager() {
         dataDir.mkdirs(); load("patients.dat", patients); load("doctors.dat", doctors); load("appointments.dat", appointments);
+        seedDoctors();
         boolean patientMigration = false;
-        for (Patient patient : patients.values()) if (patient.normalizeStatus()) patientMigration = true;
+        for (Patient patient : patients.values()) {
+            if (patient.normalizeStatus()) patientMigration = true;
+            Doctor doctor = patient.getAssignedDoctorId() == null ? null : doctors.get(patient.getAssignedDoctorId());
+            if (patient.normalizeAssignment(doctor == null ? null : doctor.getName())) patientMigration = true;
+        }
         if (patientMigration) save("patients.dat", patients);
         boolean appointmentMigration = false;
         for (Appointment appointment : appointments) {
             if (appointment.normalizeStatus()) appointmentMigration = true;
         }
         if (appointmentMigration) save("appointments.dat", appointments);
+    }
+    private void seedDoctors() {
+        if (!doctors.isEmpty()) return;
+        doctors.put("D001", new Doctor("D001", "Aarav Mehta", 42, "9000000001", "General Medicine", 500));
+        doctors.put("D002", new Doctor("D002", "Nisha Rao", 38, "9000000002", "Internal Medicine", 600));
+        doctors.put("D003", new Doctor("D003", "Kabir Shah", 45, "9000000003", "Pediatrics", 550));
+        save("doctors.dat", doctors);
     }
     @SuppressWarnings("unchecked") private <T> void load(String file, Object target) {
         File path = new File(dataDir, file); if (!path.exists()) return;
@@ -59,6 +71,35 @@ public class HospitalManager {
         save("patients.dat", patients);
         save("appointments.dat", appointments);
         return patient;
+    }
+    public synchronized Patient allotPatient(String patientId, String doctorId) {
+        Patient p = patients.get(patientId); Doctor d = doctors.get(doctorId);
+        if (p == null) throw new IllegalArgumentException("Patient not found");
+        if (d == null) throw new IllegalArgumentException("Doctor not found");
+        if (!("UNASSIGNED".equals(p.getAssignmentStatus()) || "PASSED".equals(p.getAssignmentStatus()))) throw new IllegalArgumentException("Patient is not awaiting allotment");
+        p.setAssignedDoctorId(d.getId()); p.setAssignedDoctorName(d.getName()); p.setAssignmentStatus("REQUESTED"); save("patients.dat", patients); return p;
+    }
+    public synchronized Patient respondPatient(String patientId, String doctorId, String action) {
+        Patient p = requireOwned(patientId, doctorId);
+        if (!"REQUESTED".equals(p.getAssignmentStatus())) throw new IllegalArgumentException("Patient has no pending request for this doctor");
+        if ("ACCEPT".equals(action)) { p.setAssignmentStatus("ACCEPTED"); p.setStatus("PENDING"); }
+        else if ("PASS".equals(action)) { p.setAssignmentStatus("PASSED"); p.setAssignedDoctorId(null); }
+        else throw new IllegalArgumentException("Action must be ACCEPT or PASS");
+        save("patients.dat", patients); return p;
+    }
+    public synchronized Patient completeAssignedPatient(String patientId, String doctorId) {
+        Patient p = patients.get(patientId);
+        if (p == null) return null;
+        if (!"ACCEPTED".equals(p.getAssignmentStatus()) || !Objects.equals(doctorId, p.getAssignedDoctorId())) throw new SecurityException("Only the accepting doctor can complete this patient");
+        p.setAssignmentStatus("COMPLETED"); p.setStatus("COMPLETED");
+        for (Appointment a : appointments) if (a.getPatientId().equals(patientId)) a.setStatus("COMPLETED");
+        save("patients.dat", patients); save("appointments.dat", appointments); return p;
+    }
+    private Patient requireOwned(String patientId, String doctorId) {
+        Patient p = patients.get(patientId);
+        if (p == null) throw new IllegalArgumentException("Patient not found");
+        if (!Objects.equals(doctorId, p.getAssignedDoctorId())) throw new SecurityException("This patient is assigned to another doctor");
+        return p;
     }
     public synchronized void addDoctor(Doctor d) {
         validatePerson(d.getId(), d.getName(), d.getAge(), d.getContact());

@@ -20,8 +20,11 @@
     <header class="topbar"><div><span class="eyebrow">CAREPOINT WORKSPACE</span><h1>Doctor queue</h1></div><div class="date-chip" id="today"></div></header>
     <section class="welcome"><div><span class="eyebrow light">DOCTOR WORKSPACE</span><h2>Focused care,<br>one patient at a time.</h2><p>Review pending patients and update their status.</p></div><div class="welcome-icon">✚</div></section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <section class="queue-summary"><div><span class="eyebrow">CURRENT WORKLOAD</span><h2>Pending patients</h2><p>Patients waiting for care to be completed.</p></div><div class="queue-count"><strong id="pendingCount">0</strong><span>pending</span></div></section>
-    <section class="table-wrap"><div id="queueArea" aria-live="polite"></div></section>
+    <section class="queue-summary"><div><span class="eyebrow">DOCTOR SESSION</span><h2>Viewing as Doctor</h2><p>Select the doctor whose queue you are reviewing.</p></div><label class="field">Doctor<select id="doctorSelect" required></select></label></section>
+    <section class="content-head"><div><h2>Incoming Requests</h2><p>Patients allotted by reception and awaiting your response.</p></div></section>
+    <section class="table-wrap"><div id="incomingArea" aria-live="polite"></div></section>
+    <section class="content-head"><div><h2>Accepted Patients</h2><p>Only patients accepted by the selected doctor appear here.</p></div><div class="queue-count"><strong id="pendingCount">0</strong><span>requests</span></div></section>
+    <section class="table-wrap"><div id="acceptedArea" aria-live="polite"></div></section>
     <footer>CarePoint Hospital Management System <span>·</span> Patient status is saved locally</footer>
   </main>
 </body>

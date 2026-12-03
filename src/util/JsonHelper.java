@@ -22,7 +22,7 @@ public final class JsonHelper {
         return j.toString();
     }
     public static String patientToJson(Patient p) {
-        return "{\"id\":"+q(p.getId())+",\"name\":"+q(p.getName())+",\"age\":"+p.getAge()+",\"gender\":"+q(p.getGender())+",\"contact\":"+q(p.getContact())+",\"ailment\":"+q(p.getAilment())+",\"assignedDoctorId\":"+q(p.getAssignedDoctorId())+",\"admitted\":"+p.isAdmitted()+",\"status\":"+q(p.getStatus())+"}";
+        return "{\"id\":"+q(p.getId())+",\"name\":"+q(p.getName())+",\"age\":"+p.getAge()+",\"gender\":"+q(p.getGender())+",\"contact\":"+q(p.getContact())+",\"ailment\":"+q(p.getAilment())+",\"assignedDoctorId\":"+q(p.getAssignedDoctorId())+",\"assignedDoctorName\":"+q(p.getAssignedDoctorName())+",\"assignmentStatus\":"+q(p.getAssignmentStatus())+",\"admitted\":"+p.isAdmitted()+",\"status\":"+q(p.getStatus())+"}";
     }
     public static String doctorsToJson(List<Doctor> list) {
         StringJoiner j = new StringJoiner(",", "[", "]");
