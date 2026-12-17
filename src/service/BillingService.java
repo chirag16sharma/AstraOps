@@ -1,6 +1,7 @@
 package service;
 
 import model.Bill;
+import model.Doctor;
 import model.Patient;
 import java.io.*;
 import java.util.*;
@@ -19,11 +20,12 @@ public class BillingService {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(new File(dataDir, "bills.dat")))) { out.writeObject(bills); }
         catch (IOException e) { throw new IllegalStateException("Could not save bills: " + e.getMessage()); }
     }
-    public synchronized Bill generateBill(Patient patient, double medicineCost, int roomDays) {
+    public synchronized Bill generateBill(Patient patient, Doctor doctor, double medicineCost, int roomDays) {
         if (patient == null) throw new IllegalArgumentException("Patient not found");
+        if (patient.isAdmitted()) throw new IllegalArgumentException("Patient must be discharged before billing");
         if (medicineCost < 0 || !Double.isFinite(medicineCost) || roomDays < 0) throw new IllegalArgumentException("Charges and room days must be non-negative");
         String id = "B" + System.currentTimeMillis();
-        double fee = 0;
+        double fee = doctor == null ? 0 : doctor.getConsultationFee();
         Bill bill = new Bill(id, patient.getId(), roomDays, fee, medicineCost);
         bills.put(id, bill); save();
         try (PrintWriter out = new PrintWriter(new OutputStreamWriter(new FileOutputStream(new File(invoiceDir, "Bill_" + id + ".txt")), "UTF-8"))) {

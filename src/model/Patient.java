@@ -9,6 +9,7 @@ public class Patient extends Person {
     private boolean admitted;
     private String status = "PENDING";
     private String gender;
+    private String email;
 
     public Patient(String id, String name, int age, String contact, String ailment) {
         super(id, name, age, contact); this.ailment = ailment; this.admitted = true;
@@ -18,6 +19,8 @@ public class Patient extends Person {
     }
     public String getAilment() { return ailment; }
     public String getGender() { return gender == null ? "" : gender; }
+    public String getEmail() { return email == null ? "" : email; }
+    public void setEmail(String email) { this.email = email == null ? null : email.trim(); }
     public String getAssignedDoctorId() { return assignedDoctorId; }
     public String getAssignedDoctorName() { return assignedDoctorName; }
     public String getAssignmentStatus() { return assignmentStatus == null ? "UNASSIGNED" : assignmentStatus; }

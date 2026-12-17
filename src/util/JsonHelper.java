@@ -22,7 +22,7 @@ public final class JsonHelper {
         return j.toString();
     }
     public static String patientToJson(Patient p) {
-        return "{\"id\":"+q(p.getId())+",\"name\":"+q(p.getName())+",\"age\":"+p.getAge()+",\"gender\":"+q(p.getGender())+",\"contact\":"+q(p.getContact())+",\"ailment\":"+q(p.getAilment())+",\"assignedDoctorId\":"+q(p.getAssignedDoctorId())+",\"assignedDoctorName\":"+q(p.getAssignedDoctorName())+",\"assignmentStatus\":"+q(p.getAssignmentStatus())+",\"admitted\":"+p.isAdmitted()+",\"status\":"+q(p.getStatus())+"}";
+        return "{\"id\":"+q(p.getId())+",\"name\":"+q(p.getName())+",\"age\":"+p.getAge()+",\"gender\":"+q(p.getGender())+",\"contact\":"+q(p.getContact())+",\"email\":"+q(p.getEmail())+",\"ailment\":"+q(p.getAilment())+",\"assignedDoctorId\":"+q(p.getAssignedDoctorId())+",\"assignedDoctorName\":"+q(p.getAssignedDoctorName())+",\"assignmentStatus\":"+q(p.getAssignmentStatus())+",\"admitted\":"+p.isAdmitted()+",\"status\":"+q(p.getStatus())+"}";
     }
     public static String doctorsToJson(List<Doctor> list) {
         StringJoiner j = new StringJoiner(",", "[", "]");
@@ -31,7 +31,7 @@ public final class JsonHelper {
     }
     public static String appointmentsToJson(List<Appointment> list) {
         StringJoiner j = new StringJoiner(",", "[", "]");
-        for (Appointment a : list) j.add("{\"appointmentId\":"+q(a.getAppointmentId())+",\"patientId\":"+q(a.getPatientId())+",\"doctorId\":"+q(a.getDoctorId())+",\"date\":"+q(a.getDate())+",\"status\":"+q(a.getStatus())+"}"); return j.toString();
+        for (Appointment a : list) j.add("{\"appointmentId\":"+q(a.getAppointmentId())+",\"patientId\":"+q(a.getPatientId())+",\"doctorId\":"+q(a.getDoctorId())+",\"date\":"+q(a.getDate())+",\"time\":"+q(a.getTime())+",\"status\":"+q(a.getStatus())+"}"); return j.toString();
     }
     public static String billsToJson(List<Bill> list) {
         StringJoiner j = new StringJoiner(",", "[", "]");

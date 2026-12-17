@@ -36,13 +36,19 @@ public class WebServerApp {
             Map<String,String> f=form(x); String id=required(f,"patientId"); Patient patient;
             if (path.endsWith("/allot")) patient=manager.allotPatient(id,required(f,"doctorId"));
             else if (path.endsWith("/respond")) patient=manager.respondPatient(id,required(f,"doctorId"),required(f,"action").toUpperCase(Locale.ROOT));
-            else { patient=manager.completeAssignedPatient(id,required(f,"doctorId")); if(patient==null){HttpHelper.json(x,404,JsonHelper.error("Patient not found"));return;} }
+            else { patient=manager.completeAssignedPatient(id,required(f,"doctorId"),f.get("appointmentId")); if(patient==null){HttpHelper.json(x,404,JsonHelper.error("Patient not found"));return;} }
             HttpHelper.json(x,200,JsonHelper.patientToJson(patient));
         }
         else { method(x,"POST"); Map<String,String> f=form(x); String action=f.getOrDefault("action","create");
-            if ("create".equals(action)) manager.addPatient(new Patient(required(f,"id"), required(f,"name"), integer(f,"age"), required(f,"contact"), f.getOrDefault("ailment",""), f.getOrDefault("gender","")));
+            if ("create".equals(action)) {
+                String email=validEmail(required(f,"email"));
+                Patient patient=new Patient(required(f,"id"), required(f,"name"), integer(f,"age"), required(f,"contact"), f.getOrDefault("ailment",""), f.getOrDefault("gender",""));
+                patient.setEmail(email); manager.registerPatient(patient,f.get("doctorId"),f.get("appointmentDate"),f.get("appointmentTime"));
+            }
             else if ("complete".equals(action)) throw new IllegalArgumentException("Completion requires the assigned doctor and accepted status");
-            else if ("discharge".equals(action)) manager.dischargePatient(required(f,"id")); else throw new IllegalArgumentException("Unknown patient action");
+            else if ("discharge".equals(action)) manager.dischargePatient(required(f,"id"));
+            else if ("setEmail".equals(action)) manager.setPatientEmail(required(f,"id"),validEmail(required(f,"email")));
+            else throw new IllegalArgumentException("Unknown patient action");
             HttpHelper.json(x,200,JsonHelper.status("ok"));
         }
     }); }
@@ -58,18 +64,27 @@ public class WebServerApp {
         if ("GET".equals(x.getRequestMethod())) HttpHelper.json(x,200,JsonHelper.appointmentsToJson(manager.getAllAppointments()));
         else { method(x,"POST"); Map<String,String> f=form(x); String action=f.getOrDefault("action","create");
             if ("complete".equals(action)) manager.completeAppointment(required(f,"id"));
-            else manager.bookAppointment(required(f,"patientId"),required(f,"doctorId"),required(f,"date"));
+            else if ("reschedule".equals(action)) manager.rescheduleAppointment(required(f,"appointmentId"),required(f,"doctorId"),required(f,"date"),required(f,"time"));
+            else manager.bookAppointment(required(f,"patientId"),required(f,"doctorId"),required(f,"date"),f.get("time"));
             HttpHelper.json(x,200,JsonHelper.status("ok"));
         }
     }); }
     private void bills(HttpExchange ex) { guarded(ex, x -> {
         if ("GET".equals(x.getRequestMethod())) HttpHelper.json(x,200,JsonHelper.billsToJson(manager.getAllBills()));
         else { method(x,"POST"); Map<String,String> f=form(x); Patient p=manager.getPatient(required(f,"patientId"));
-            Bill b=billing.generateBill(p,decimal(f,"medicineCost"),integer(f,"roomDays"));
-            HttpHelper.json(x,200,"{\"status\":\"ok\",\"billId\":\""+JsonHelper.escape(b.getBillId())+"\"}");
+            Doctor doctor=p==null||p.getAssignedDoctorId()==null?null:manager.getDoctor(p.getAssignedDoctorId());
+            Bill b=billing.generateBill(p,doctor,decimal(f,"medicineCost"),integer(f,"roomDays"));
+            boolean sent=false; String emailMessage;
+            if (p.getEmail().isEmpty()) emailMessage="Bill generated, but this patient has no email on file.";
+            else {
+                try { EmailService.sendBill(p,b); sent=true; emailMessage="Bill generated and emailed to the registered patient."; }
+                catch (IOException e) { emailMessage="Bill generated, but email delivery failed: "+e.getMessage(); }
+            }
+            HttpHelper.json(x,200,"{\"status\":\"ok\",\"billId\":\""+JsonHelper.escape(b.getBillId())+"\",\"emailSent\":"+sent+",\"message\":\""+JsonHelper.escape(emailMessage)+"\"}");
         }
     }); }
     private static String required(Map<String,String> f,String key) { String s=f.get(key); if (HospitalManager.blank(s)) throw new IllegalArgumentException(key+" is required"); return s.trim(); }
+    private static String validEmail(String email) { String value=email.trim(); if (!value.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) throw new IllegalArgumentException("Enter a valid patient email address"); return value; }
     private static int integer(Map<String,String> f,String key) { try { return Integer.parseInt(required(f,key)); } catch(NumberFormatException e) { throw new IllegalArgumentException(key+" must be a whole number"); } }
     private static double decimal(Map<String,String> f,String key) { try { return Double.parseDouble(required(f,key)); } catch(NumberFormatException e) { throw new IllegalArgumentException(key+" must be a number"); } }
     private void staticFiles(HttpExchange ex) { guarded(ex, x -> {
