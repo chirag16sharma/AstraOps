@@ -8,17 +8,17 @@
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="index.html"><span class="brand-mark">+</span><span>CarePoint<small>HOSPITAL SYSTEM</small></span></a>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>CarePoint<small>HOSPITAL SYSTEM</small></span></a>
     <p class="nav-label">WORKSPACE</p>
     <nav>
-      <a class="nav-item" href="index.html"><span>⌂</span> Reception / Dashboard</a>
-      <a class="nav-item active" href="doctor.html"><span>◷</span> Doctor queue</a>
+      <a class="nav-item" href="index.html"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1h4v-6h3v6h4a1 1 0 0 0 1-1v-9"/></svg></span> Reception / Dashboard</a>
+      <a class="nav-item active" href="doctor.html"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg></span> Doctor queue</a>
     </nav>
     <div class="side-foot"><span class="online-dot"></span> System online <small>LOCAL HOSPITAL NETWORK</small></div>
   </aside>
   <main class="main">
     <header class="topbar"><div><span class="eyebrow">CAREPOINT WORKSPACE</span><h1>Doctor queue</h1></div><div class="date-chip" id="today"></div></header>
-    <section class="welcome"><div><span class="eyebrow light">DOCTOR WORKSPACE</span><h2>Focused care,<br>one patient at a time.</h2><p>Review pending patients and update their status.</p></div><div class="welcome-icon">✚</div></section>
+    <section class="welcome"><div><span class="eyebrow light">DOCTOR WORKSPACE</span><h2>Focused care,<br>one patient at a time.</h2><p>Review pending patients and update their status.</p></div><div class="welcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></div></section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <section class="queue-summary"><div><span class="eyebrow">DOCTOR SESSION</span><h2>Viewing as Doctor</h2><p>Select the doctor whose queue you are reviewing.</p></div><label class="field">Doctor<select id="doctorSelect" required></select></label></section>
     <section class="content-head"><div><h2>Incoming Requests</h2><p>Patients allotted by reception and awaiting your response.</p></div></section>
